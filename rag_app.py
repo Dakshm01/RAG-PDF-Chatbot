@@ -14,7 +14,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 st.set_page_config(page_title="Ask Your PDF", page_icon="🦙", layout="centered")
 
-# ---------- Styling and graphics ----------
+
 st.markdown(
     """
     <style>
@@ -87,7 +87,7 @@ st.markdown(
 )
 
 
-# ---------- Models and database (loaded once) ----------
+
 @st.cache_resource(show_spinner="Loading embedding model...")
 def load_embeddings():
     return HuggingFaceEmbeddings()
@@ -137,7 +137,7 @@ prompt_template = ChatPromptTemplate.from_messages(
 splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=100)
 
 
-# ---------- PDF ingestion ----------
+
 def ingest_pdf(uploaded_file):
     """Read a PDF, split it into chunks and store them in the vector database."""
     with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
@@ -155,13 +155,12 @@ def ingest_pdf(uploaded_file):
     if not chunks:
         return len(pages), 0
 
-    # Stable ids mean re-adding the same file replaces its chunks instead of duplicating them
+   
     ids = [f"{uploaded_file.name}-{i}" for i in range(len(chunks))]
     vector.add_documents(chunks, ids=ids)
     return len(pages), len(chunks)
 
 
-# ---------- Sidebar: upload PDFs ----------
 with st.sidebar:
     st.header("Your documents")
     files = st.file_uploader(
@@ -179,7 +178,7 @@ with st.sidebar:
 
     st.caption(f"Chunks in database: {vector._collection.count()}")
 
-# ---------- Chat ----------
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
